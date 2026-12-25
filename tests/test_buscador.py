@@ -300,6 +300,41 @@ class WooCategoriasFallan(unittest.TestCase):
         self.assertIn("HTTP 503", est.nota)
 
 
+class FoilPorNombre(unittest.TestCase):
+    """Cartas cuyo nombre contiene 'surge' o 'etched' no son foil (OnPlay, dic 2026)."""
+
+    def test_nombres(self):
+        self.assertIsNone(b.detectar_foil("Primal Surge", "Primal Surge"))
+        self.assertIsNone(b.detectar_foil("Scythe of the Wretched", "Scythe of the Wretched"))
+        self.assertIsNone(b.detectar_foil("Etched Champion", "Etched Champion"))
+        self.assertTrue(b.detectar_foil("Death Is Irrelevant (Foil)", "Death Is Irrelevant"))
+        self.assertTrue(b.detectar_foil("Sol Ring [Surge Foil]", "Sol Ring"))
+        self.assertTrue(b.detectar_foil("Sol Ring (Foil Etched)", "Sol Ring"))
+
+    def test_onplay_sku(self):
+        b.esperar = lambda s: None
+        r = refs()
+        prods = [{"id": 1, "name": "Sol Ring", "sku": "MRD-274-NM-EN", "is_in_stock": True,
+                  "permalink": "https://o.cl/1", "prices": {"price": "9000", "currency_minor_unit": 0},
+                  "attributes": [{"name": "Estado", "terms": [{"name": "NM"}]},
+                                 {"name": "Idioma", "terms": [{"name": "Inglés"}]}],
+                  "categories": [{"name": "Mirrodin"}]},
+                 {"id": 2, "name": "Sol Ring (Foil)", "sku": "C21-263-NM-EN-F", "is_in_stock": True,
+                  "permalink": "https://o.cl/2", "prices": {"price": "2000", "currency_minor_unit": 0},
+                  "attributes": [], "categories": [{"name": "Commander 2021"}]}]
+
+        def falso(metodo, url, **kw):
+            if url.endswith("robots.txt"):
+                return R("", 404)
+            if url.endswith("/categories"):
+                return R([{"id": 386, "name": "MTG", "parent": 0}] if kw["params"]["page"] == 1 else [])
+            return R(prods if kw["params"]["page"] == 1 else [])
+        est = b.EstadoTienda("O", "woocommerce", "https://o.cl")
+        with mock.patch.object(b, "pedir", falso):
+            cartas = b.leer_woocommerce({"nombre": "O", "url": "https://o.cl", "categorias": [386]}, CFG, r, est)
+        self.assertEqual([(c.foil, c.ref.usd) for c in cartas], [(False, 30.0), (True, 4.0)])
+
+
 class FormatosReales(unittest.TestCase):
     """Filas copiadas de Cartas La Fortaleza, Game Quest y Chronomagic (dic 2026)."""
     CASOS = [
