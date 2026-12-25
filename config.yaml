@@ -99,6 +99,7 @@ tiendas:
     url: https://rhysticbazaar.cl
     plataforma: woocommerce
     filtro: [single]
+    categorias: [1145]       # "Singles MTG"
   - nombre: Card Nexus
     url: https://cardnexus.cl
     plataforma: woocommerce

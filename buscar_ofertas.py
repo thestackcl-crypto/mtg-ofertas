@@ -473,6 +473,11 @@ def leer_woocommerce(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[C
     for pg in range(1, 30):
         r = pedir("GET", f"{api}/products/categories", params={"per_page": 100, "page": pg})
         if r is None or r.status_code != 200:
+            if pg == 1 and not tienda.get("categorias"):
+                est.estado = "error"
+                est.nota = "No pude leer sus categorías (" + ("sin respuesta" if r is None else f"HTTP {r.status_code}") + \
+                    "). Se reintenta en la próxima búsqueda."
+                return []
             break
         try:
             lote = r.json()
