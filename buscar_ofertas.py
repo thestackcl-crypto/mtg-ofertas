@@ -388,6 +388,12 @@ def _excluido(titulo: str, excluir: list[str]) -> bool:
     return any(f" {x} " in t for x in excluir)
 
 
+def nota_corte(pagina: int, r) -> str:
+    if r is not None and r.status_code in (401, 403) and pagina == 1:
+        return f"La tienda cerró el acceso público a su catálogo (HTTP {r.status_code})"
+    return f"Se cortó en la página {pagina} ({'sin respuesta' if r is None else f'HTTP {r.status_code}'})"
+
+
 def leer_shopify(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[Carta]:
     base = tienda["url"].rstrip("/")
     if not permitido_por_robots(base, "/products.json"):
@@ -401,7 +407,7 @@ def leer_shopify(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[Carta
         r = pedir("GET", f"{base}/products.json", params={"limit": 250, "page": pagina})
         if r is None or r.status_code != 200:
             est.estado = "incompleta"
-            est.nota = f"Se cortó en la página {pagina} ({'sin respuesta' if r is None else f'HTTP {r.status_code}'})"
+            est.nota = nota_corte(pagina, r)
             break
         try:
             productos = r.json().get("products", [])
@@ -445,6 +451,10 @@ def leer_shopify(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[Carta
                     foil=foil, idioma=detectar_idioma(texto), condicion=cond,
                     url=f"{base}/products/{p['handle']}?variant={v['id']}", clave=f"{base}|{v['id']}"))
         esperar(tienda.get("pausa", 0.8))
+    else:
+        if est.estado == "pendiente":
+            est.nota = ("Shopify entrega como máximo 25.000 productos: puede que falten cartas "
+                        "de esta tienda")
     return cartas
 
 
@@ -482,6 +492,10 @@ def leer_woocommerce(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[C
         elegidas |= nuevas
         cambio = bool(nuevas)
     ids = [str(i) for i in sorted(elegidas)]
+    # WooCommerce ya incluye las subcategorías al filtrar por la categoría madre. Una lista
+    # muy larga (OnPlay tiene 360 subcategorías) hace que la tienda responda con error 500.
+    if len(",".join(ids)) > 300:
+        ids = [str(i) for i in sorted(raiz)]
     if not ids:
         est.estado, est.nota = "error", "No encontré la categoría de singles"
         return []
@@ -492,7 +506,7 @@ def leer_woocommerce(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[C
             "per_page": 100, "page": pagina, "category": ",".join(ids), "stock_status": "instock"})
         if r is None or r.status_code not in (200, 400):
             est.estado = "incompleta"
-            est.nota = f"Se cortó en la página {pagina} ({'sin respuesta' if r is None else f'HTTP {r.status_code}'})"
+            est.nota = nota_corte(pagina, r)
             break
         try:
             productos = r.json() if r.status_code == 200 else []
@@ -549,12 +563,19 @@ def leer_woocommerce(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[C
     return cartas
 
 
+_JUMPSELLER = threading.Lock()
+
+
 def _mcp(base: str, herramienta: str, argumentos: dict) -> list | dict | None:
     """Llama una herramienta del acceso público para programas de Jumpseller (/api/mcp)."""
     cuerpo = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
               "params": {"name": herramienta, "arguments": argumentos}}
-    r = pedir("POST", f"{base}/api/mcp", json=cuerpo,
-              headers={"Accept": "application/json, text/event-stream", "Content-Type": "application/json"})
+    # Las tiendas Jumpseller comparten un límite de velocidad (respondían 429 al leer tres a
+    # la vez), así que sus páginas se piden de a una entre todas.
+    with _JUMPSELLER:
+        r = pedir("POST", f"{base}/api/mcp", json=cuerpo,
+                  headers={"Accept": "application/json, text/event-stream", "Content-Type": "application/json"})
+        esperar(0.4)
     if r is None or r.status_code != 200:
         return None
     try:
@@ -639,7 +660,7 @@ def leer_jumpseller(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[Ca
                 tienda=tienda["nombre"], titulo=p.get("name", ""), carta=info["nombre"], precio=precio, ref=ref,
                 foil=info["foil"], idioma=info["idioma"], condicion=info["condicion"],
                 url=p.get("url") or f"{base}/{p.get('permalink', '')}", clave=f"{base}|{p.get('id')}"))
-        esperar(tienda.get("pausa", 0.5))
+        esperar(tienda.get("pausa", 0.2))
     return cartas
 
 
@@ -687,6 +708,8 @@ def clasificar(c: Carta, cfg: dict, dolar: float) -> dict | None:
     iva, ppm, comision = rv.get("iva", 0.19), rv.get("ppm", 0.01), rv.get("comision_pago", 0.0)
     neto = venta / (1 + iva) - venta * ppm - venta * comision
     ganancia = neto - c.precio - rv.get("costo_extra_por_carta", 0)
+    if ganancia < 0 and cfg.get("ocultar_sin_ganancia", True):
+        return None  # p.ej. foils que en realidad son la promo barata: no conviene comprarlas
     return {
         "seccion": seccion, "motivos": motivos, "nota_edicion": motivos_ed,
         "pesos_por_dolar": round(pesos_por_dolar), "descuento": round((1 - c.precio / ref_clp) * 100),
@@ -805,6 +828,8 @@ def main() -> int:
         leidas: list[Carta] = []
         try:
             leidas = lector(t, cfg, refs, est)
+            if est.estado == "incompleta" and not est.singles:
+                est.estado = "error"
             if est.estado == "pendiente":
                 est.estado = "ok" if est.singles else "error"
                 if not est.singles:

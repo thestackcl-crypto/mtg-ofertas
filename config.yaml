@@ -18,6 +18,10 @@ dolar_ck: 800
 # "Para revisar" (suele ser un error de precio o una carta distinta)
 precio_sospechoso_por_dolar: 150
 
+# No mostrar cartas cuya ganancia estimada de reventa sea negativa
+# (sobre todo foils promocionales que la tienda no marca como promo)
+ocultar_sin_ganancia: true
+
 # Horas que una carta se marca como "Nueva" en la página
 horas_nueva: 24
 
@@ -44,6 +48,7 @@ excluir_si_contiene:
   - caja
   - proxy
   - token
+  - emblem
   - lote
   - playset
   - sleeve
