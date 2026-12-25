@@ -2,29 +2,36 @@
 #  Configuración del buscador de ofertas MTG
 # ===============================================================
 
-# Avisar cuando el precio de la tienda esté al menos este % bajo el precio de
+# Mostrar cuando el precio de la tienda esté al menos este % bajo el precio de
 # Card Kingdom para esa edición y condición (pasado a pesos con dolar_ck)
 descuento_minimo: 0.40          # 0.40 = 40% más barato
 
-# Ignorar cartas cuya referencia sea menor a esto (evita alertas de cartas de $300)
+# Ignorar cartas cuya referencia sea menor a esto (evita mostrar cartas de $300)
 referencia_minima_clp: 5000
 
 # "Dólar CK": cuántos pesos vale cada dólar del precio de Card Kingdom.
 # Las tiendas chilenas usan entre 700 y 850. Con 800 y descuento_minimo 0.40,
-# te avisa cuando una carta cuesta $480 o menos por cada dólar de CK.
-#   "auto" -> usa el dólar observado del día (mindicador.cl)
+# muestra cartas que cuestan $480 o menos por cada dólar de CK.
 dolar_ck: 800
 
-# true  -> solo avisa si la carta es barata incluso contra su edición MÁS barata
-#          (menos alertas, casi sin falsas alarmas por promos o ediciones caras)
-# false -> avisa también si es barata solo para la edición publicada (marcada ⚠️)
-solo_ofertas_seguras: false
+# Si la tienda cobra menos que esto por cada dólar de CK, la carta va a
+# "Para revisar" (suele ser un error de precio o una carta distinta)
+precio_sospechoso_por_dolar: 150
 
-# Volver a avisar de una carta ya avisada solo si bajó al menos este % más
-rebaja_para_reavisar: 0.05
+# Horas que una carta se marca como "Nueva" en la página
+horas_nueva: 24
 
-# Máximo de ofertas por mensaje de WhatsApp (los correos llevan todas)
-max_por_whatsapp: 10
+# ---------------------------------------------------------------
+#  Margen de reventa en The Stack
+#  Venta estimada = precio CK × dolar_venta, redondeado a la decena.
+#  Ganancia = venta sin IVA − PPM − comisión de pago − costo extra − compra.
+# ---------------------------------------------------------------
+reventa:
+  dolar_venta: 800
+  iva: 0.19                 # el IVA va incluido en el precio de venta
+  ppm: 0.01
+  comision_pago: 0.0        # p.ej. 0.03 si el medio de pago cobra 3%
+  costo_extra_por_carta: 0  # envío o embalaje que pagas tú, si aplica
 
 # Palabras que descartan un producto (sobres, mazos, proxies, etc.)
 excluir_si_contiene:
@@ -96,10 +103,20 @@ tiendas:
     plataforma: woocommerce
     categorias: [386]        # categoría madre de singles MTG (incluye sus ediciones)
 
+  # ---- Jumpseller (acceso público para programas en /api/mcp) ----
+  - nombre: Chronomagic
+    url: https://www.chronomagic.cl
+    plataforma: jumpseller
+  - nombre: Game Quest
+    url: https://gamequest.cl
+    plataforma: jumpseller
+  - nombre: Cartas La Fortaleza
+    url: https://www.cartaslafortaleza.cl
+    plataforma: jumpseller
+
 
 # Tiendas revisadas que NO se pueden leer automáticamente (nov 2026):
 #   Sin singles de Magic en su catálogo público: Cartonazo, Hunter Card TCG
 #   Bloquean por robots.txt: Guildreams, Third Impact, Reino Eldrazi
-#   Jumpseller / sitio propio sin catálogo público: Chronomagic, Game Quest,
-#   Cat Lotus, Cartas La Fortaleza, Blood Moon Games, Dominio Arcano,
-#   Torneos TCG, Cartas Magic Sur
+#   Sitio propio sin catálogo público: Cat Lotus, Blood Moon Games,
+#   Dominio Arcano, Torneos TCG, Cartas Magic Sur
