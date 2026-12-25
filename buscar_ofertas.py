@@ -347,16 +347,31 @@ def detectar_condicion(texto: str) -> str:
     return "NM"  # sin dato: se asume NM (es lo que suelen publicar las tiendas)
 
 
-def detectar_foil(texto: str) -> bool | None:
+def detectar_foil(texto: str, nombre: str = "") -> bool | None:
     """True si la tienda dice foil, False si dice explícitamente normal/non-foil,
     None si no lo dice. En mazos Commander recientes la versión foil es la común
-    (y barata) y la normal es la variante cara: sin dato NO se asume 'normal'."""
+    (y barata) y la normal es la variante cara: sin dato NO se asume 'normal'.
+    Se buscan palabras completas y se quita antes el nombre de la carta: "Primal Surge"
+    o "Scythe of the Wretched" no son foils por tener "surge" o "etched" en el nombre."""
     t = texto.lower()
-    if re.search(r"non.?foil|no foil|sin foil|\bnormal\b|\bregular\b", t):
+    if nombre:
+        t = t.replace(nombre.lower(), " ")
+    if re.search(r"\bnon.?foil\b|\bno foil\b|\bsin foil\b|\bnormal\b|\bregular\b", t):
         return False
-    if re.search(r"foil|etched|surge|galaxy|textured|confetti", t):
+    if re.search(r"\bfoil\b|\bfoils\b|\bfoil-|\betched\b|\bsurge foil|\bgalaxy foil|\btextured\b|\bconfetti foil", t):
         return True
     return None
+
+
+SKU_WOO = re.compile(r"^([A-Z0-9]{2,6})-([0-9]+[A-Za-z★]*)-(NM|LP|MP|HP|DMG|EX|VG|SP|PL|PO)-([A-Z]{2})(-F)?$", re.I)
+
+
+def leer_sku_woo(sku: str) -> dict | None:
+    """SKU tipo OnPlay: 'AVR-189-NM-EN' (normal) o 'TRK-102-NM-ES-F' (foil)."""
+    m = SKU_WOO.match((sku or "").strip())
+    if not m:
+        return None
+    return {"codigo": m.group(1), "numero": m.group(2), "foil": bool(m.group(5))}
 
 
 def acabado_variante(p: dict, v: dict) -> bool | None:
@@ -368,7 +383,7 @@ def acabado_variante(p: dict, v: dict) -> bool | None:
         return False
     if re.search(r"FOIL|(^|-)FO(-|$)", sku):
         return True
-    propio = detectar_foil(f"{p['title']} {v.get('title', '')}")
+    propio = detectar_foil(f"{p['title']} {v.get('title', '')}", extraer_nombre(p["title"]))
     if propio is not None:
         return propio
     hay_foil = any("foil" in (x.get("title") or "").lower() for x in p.get("variants", []))
@@ -549,10 +564,16 @@ def leer_woocommerce(tienda: dict, cfg: dict, refs, est: EstadoTienda) -> list[C
             elif terminos:
                 foil = detectar_foil(terminos[0]["name"])
             else:
-                foil = detectar_foil(titulo)
+                foil = detectar_foil(titulo, nombre)
+            codigo = None
+            info_sku = leer_sku_woo(p.get("sku", ""))
+            if info_sku:   # el SKU dice edición, número y si es foil (sin "-F" es normal)
+                codigo, numero = info_sku["codigo"], numero or info_sku["numero"]
+                if not terminos:
+                    foil = info_sku["foil"]
             cond = detectar_condicion(" ".join(v for k, v in atrib.items()
                                               if k.startswith(("condicion", "estado", "condition"))) + " " + titulo)
-            ref = evaluar(imps, texto, foil, cond, None, numero)
+            ref = evaluar(imps, texto, foil, cond, codigo, numero)
             if not ref:
                 continue
             pr = p.get("prices") or {}
