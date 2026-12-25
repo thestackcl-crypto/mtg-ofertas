@@ -131,9 +131,17 @@ class Clasificacion(unittest.TestCase):
                 b.Impresion({"pxyz"}, "promotional", True, {"nm": 5.0}, promo=True)]
         ref = b.evaluar(imps, "Carta [XYZ]", True, "NM")
         c = b.Carta("T", "Carta [XYZ]", "Carta", 8000, ref, True, "EN", "NM", "https://x", "k")
-        k = b.clasificar(c, CFG, DOLAR)
+        k = b.clasificar(c, {**CFG, "ocultar_sin_ganancia": False}, DOLAR)
         self.assertEqual(k["seccion"], "revisar")
         self.assertTrue(any("promocional" in m for m in k["motivos"]))
+
+    def test_sin_ganancia_se_oculta(self):
+        imps = [b.Impresion({"xyz"}, "set x", True, {"nm": 30.0}, numero="1"),
+                b.Impresion({"pxyz"}, "promotional", True, {"nm": 6.0}, promo=True)]
+        ref = b.evaluar(imps, "Carta [XYZ]", True, "NM")
+        c = b.Carta("T", "Carta [XYZ]", "Carta", 12000, ref, True, "EN", "NM", "https://x", "k")
+        self.assertIsNone(b.clasificar(c, CFG, DOLAR))   # vale US$6 como promo: se pierde plata
+        self.assertIsNotNone(b.clasificar(c, {**CFG, "ocultar_sin_ganancia": False}, DOLAR))
 
     def test_precio_sospechoso(self):
         c = self.carta("Kalemne, Disciple of Iroas", "Kalemne [C15] Non-Foil", False, 600)
@@ -258,6 +266,25 @@ class Lectores(unittest.TestCase):
                                          "sku": "C1740FESNM", "permalink": "licia-sanguine-tribune-c17-40-foil-es-nm"})
         self.assertEqual((info["nombre"], info["foil"], info["numero"], info["idioma"]),
                          ("Licia, Sanguine Tribune", True, "40", "ES"))
+
+
+class WooMuchasCategorias(unittest.TestCase):
+    def test_lista_larga_usa_solo_la_madre(self):
+        b.esperar = lambda s: None
+        cats = [{"id": 386, "name": "MTG", "parent": 0}] + [{"id": 1000 + i, "name": f"Set {i}", "parent": 386} for i in range(360)]
+        pedidas = []
+
+        def falso(metodo, url, **kw):
+            if url.endswith("robots.txt"):
+                return R("", 404)
+            if url.endswith("/categories"):
+                return R(cats if kw["params"]["page"] == 1 else [])
+            pedidas.append(kw["params"]["category"])
+            return R([])
+        est = b.EstadoTienda("O", "woocommerce", "https://o.cl")
+        with mock.patch.object(b, "pedir", falso):
+            b.leer_woocommerce({"nombre": "O", "url": "https://o.cl", "categorias": [386]}, CFG, refs(), est)
+        self.assertEqual(pedidas, ["386"])
 
 
 class FormatosReales(unittest.TestCase):
