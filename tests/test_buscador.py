@@ -287,6 +287,19 @@ class WooMuchasCategorias(unittest.TestCase):
         self.assertEqual(pedidas, ["386"])
 
 
+class WooCategoriasFallan(unittest.TestCase):
+    def test_nota_clara(self):
+        b.esperar = lambda s: None
+
+        def falso(metodo, url, **kw):
+            return R("", 404) if url.endswith("robots.txt") else R({}, 503)
+        est = b.EstadoTienda("W", "woocommerce", "https://w.cl")
+        with mock.patch.object(b, "pedir", falso):
+            b.leer_woocommerce({"nombre": "W", "url": "https://w.cl", "filtro": ["single"]}, CFG, refs(), est)
+        self.assertEqual(est.estado, "error")
+        self.assertIn("HTTP 503", est.nota)
+
+
 class FormatosReales(unittest.TestCase):
     """Filas copiadas de Cartas La Fortaleza, Game Quest y Chronomagic (dic 2026)."""
     CASOS = [
