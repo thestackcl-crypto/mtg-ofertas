@@ -1,23 +1,8 @@
 {
- "https://cardnexus.cl|149277": {
-  "antes": null,
-  "desde": "2026-12-25T17:37+00:00",
-  "precio": 1290
- },
- "https://cardnexus.cl|28082": {
-  "antes": null,
-  "desde": "2026-12-25T17:37+00:00",
-  "precio": 21990
- },
- "https://cardnexus.cl|8060": {
-  "antes": null,
-  "desde": "2026-12-25T17:37+00:00",
-  "precio": 2590
- },
  "https://gameofmagicsingles.cl|53554724471094": {
-  "antes": null,
+  "antes": 5080,
   "desde": "2026-12-25T17:37+00:00",
-  "precio": 5080
+  "precio": 5000
  },
  "https://gamequest.cl|gid://jumpseller/Product/1235750528": {
   "antes": null,
@@ -93,11 +78,6 @@
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 4500
- },
- "https://rhysticbazaar.cl|28333": {
-  "antes": null,
-  "desde": "2026-12-25T17:52+00:00",
-  "precio": 600
  },
  "https://www.cartaslafortaleza.cl|gid://jumpseller/Product/30393146": {
   "antes": null,
