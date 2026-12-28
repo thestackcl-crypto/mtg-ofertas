@@ -15,9 +15,9 @@
   "precio": 2590
  },
  "https://gameofmagicsingles.cl|53554724471094": {
-  "antes": 5080,
+  "antes": null,
   "desde": "2026-12-25T17:37+00:00",
-  "precio": 4720
+  "precio": 5160
  },
  "https://gamequest.cl|gid://jumpseller/Product/1235750528": {
   "antes": null,
@@ -80,9 +80,9 @@
   "precio": 2500
  },
  "https://oasisgames.cl|51685184340263": {
-  "antes": null,
+  "antes": 11750,
   "desde": "2026-12-28T00:28+00:00",
-  "precio": 11750
+  "precio": 11550
  },
  "https://paytowin.cl|67740787146925": {
   "antes": null,
