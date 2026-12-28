@@ -1,8 +1,23 @@
 {
+ "https://cardnexus.cl|149277": {
+  "antes": null,
+  "desde": "2026-12-28T00:28+00:00",
+  "precio": 1290
+ },
+ "https://cardnexus.cl|28082": {
+  "antes": null,
+  "desde": "2026-12-28T00:28+00:00",
+  "precio": 21990
+ },
+ "https://cardnexus.cl|8060": {
+  "antes": null,
+  "desde": "2026-12-28T00:28+00:00",
+  "precio": 2590
+ },
  "https://gameofmagicsingles.cl|53554724471094": {
   "antes": 5080,
   "desde": "2026-12-25T17:37+00:00",
-  "precio": 4600
+  "precio": 4560
  },
  "https://gamequest.cl|gid://jumpseller/Product/1235750528": {
   "antes": null,
@@ -13,11 +28,6 @@
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 1100
- },
- "https://gamequest.cl|gid://jumpseller/Product/31906698": {
-  "antes": null,
-  "desde": "2026-12-25T17:37+00:00",
-  "precio": 500
  },
  "https://gamequest.cl|gid://jumpseller/Product/32532883": {
   "antes": null,
@@ -44,6 +54,11 @@
   "desde": "2026-12-25T17:37+00:00",
   "precio": 3200
  },
+ "https://gamequest.cl|gid://jumpseller/Product/33067271": {
+  "antes": null,
+  "desde": "2026-12-28T00:28+00:00",
+  "precio": 3000
+ },
  "https://gamequest.cl|gid://jumpseller/Product/34950361": {
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
@@ -63,6 +78,11 @@
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 2500
+ },
+ "https://oasisgames.cl|51685184340263": {
+  "antes": null,
+  "desde": "2026-12-28T00:28+00:00",
+  "precio": 11750
  },
  "https://paytowin.cl|67740785213613": {
   "antes": null,
@@ -113,6 +133,11 @@
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 1000
+ },
+ "https://www.cartaslafortaleza.cl|gid://jumpseller/Product/33834936": {
+  "antes": null,
+  "desde": "2026-12-28T00:28+00:00",
+  "precio": 110000
  },
  "https://www.cartaslafortaleza.cl|gid://jumpseller/Product/35881376": {
   "antes": null,
