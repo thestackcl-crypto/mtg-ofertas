@@ -79,15 +79,15 @@
   "desde": "2026-12-25T17:37+00:00",
   "precio": 2500
  },
- "https://oasisgames.cl|51685184340263": {
-  "antes": 11750,
-  "desde": "2026-12-28T00:28+00:00",
-  "precio": 11550
- },
  "https://paytowin.cl|67740787146925": {
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 2600
+ },
+ "https://rhysticbazaar.cl|28333": {
+  "antes": null,
+  "desde": "2026-12-30T03:12+00:00",
+  "precio": 600
  },
  "https://www.cartaslafortaleza.cl|gid://jumpseller/Product/30393146": {
   "antes": null,
@@ -163,6 +163,11 @@
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 4000
+ },
+ "https://www.chronomagic.cl|gid://jumpseller/Product/29736694": {
+  "antes": null,
+  "desde": "2026-12-30T03:12+00:00",
+  "precio": 3500
  },
  "https://www.chronomagic.cl|gid://jumpseller/Product/29737358": {
   "antes": null,
