@@ -37,17 +37,12 @@
  "https://gamequest.cl|gid://jumpseller/Product/33067152": {
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
-  "precio": 1100
+  "precio": 1400
  },
  "https://gamequest.cl|gid://jumpseller/Product/33067250": {
   "antes": null,
   "desde": "2026-12-25T17:37+00:00",
   "precio": 3200
- },
- "https://gamequest.cl|gid://jumpseller/Product/33067271": {
-  "antes": null,
-  "desde": "2026-12-28T00:28+00:00",
-  "precio": 3000
  },
  "https://gamequest.cl|gid://jumpseller/Product/34950361": {
   "antes": null,
@@ -60,9 +55,9 @@
   "precio": 2100
  },
  "https://gamequest.cl|gid://jumpseller/Product/36701953": {
-  "antes": null,
+  "antes": 4200,
   "desde": "2026-12-25T17:37+00:00",
-  "precio": 4200
+  "precio": 3700
  },
  "https://gamequest.cl|gid://jumpseller/Product/37449556": {
   "antes": null,
